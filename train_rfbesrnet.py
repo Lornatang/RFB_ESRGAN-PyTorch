@@ -97,17 +97,17 @@ def main():
 
     for epoch in range(start_epoch, config.epochs):
         train(model, train_prefetcher, pixel_criterion, optimizer, epoch, scaler, writer)
-        _, _ = validate(model, valid_prefetcher, epoch, writer, psnr_model, ssim_model, "Valid")
-        psnr, ssim = validate(model, test_prefetcher, epoch, writer, psnr_model, ssim_model, "Test")
+        valid_psnr, valid_ssim = validate(model, valid_prefetcher, epoch, writer, psnr_model, ssim_model, "Valid")
+        validate(model, test_prefetcher, epoch, writer, psnr_model, ssim_model, "Test")
         print("\n")
 
         # Update LR
         scheduler.step()
 
         # Automatically save the model with the highest index
-        is_best = psnr > best_psnr and ssim > best_ssim
-        best_psnr = max(psnr, best_psnr)
-        best_ssim = max(ssim, best_ssim)
+        is_best = valid_psnr > best_psnr and valid_ssim > best_ssim
+        best_psnr = max(valid_psnr, best_psnr)
+        best_ssim = max(valid_ssim, best_ssim)
         torch.save({"epoch": epoch + 1,
                     "best_psnr": best_psnr,
                     "best_ssim": best_ssim,
